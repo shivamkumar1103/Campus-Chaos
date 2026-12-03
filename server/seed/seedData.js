@@ -9,6 +9,9 @@ const TimetableEntry = require('../models/TimetableEntry');
 const RoomBooking = require('../models/RoomBooking');
 const Poll = require('../models/Poll');
 const Vote = require('../models/Vote');
+const CampusSpot = require('../models/CampusSpot');
+const CrowdReport = require('../models/CrowdReport');
+const { DEFAULT_CAMPUS_SPOTS } = require('../services/pulseService');
 
 const run = async () => {
   const uri = process.env.MONGO_URI;
@@ -26,6 +29,8 @@ const run = async () => {
   await RoomBooking.deleteMany({});
   await Poll.deleteMany({});
   await Vote.deleteMany({});
+  await CampusSpot.deleteMany({});
+  await CrowdReport.deleteMany({});
 
   // 1. Create Core Users (Admins, Students, CRs, Teachers)
   const userData = [
@@ -545,6 +550,9 @@ const run = async () => {
 
   await Poll.insertMany(pollsToInsert);
   console.log(`Seeded ${pollsToInsert.length} Interactive Polls & CR Elections.`);
+
+  await CampusSpot.insertMany(DEFAULT_CAMPUS_SPOTS);
+  console.log(`Seeded ${DEFAULT_CAMPUS_SPOTS.length} Campus Pulse Spots.`);
 
   console.log('\n--- SEED COMPLETE ---');
   console.log('Total Rooms:', Object.keys(roomMap).length);

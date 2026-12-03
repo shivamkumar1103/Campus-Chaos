@@ -17,6 +17,7 @@ const messageRoutes = require('./routes/messageRoutes');
 const roomRoutes = require('./routes/roomRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const pollRoutes = require('./routes/pollRoutes');
+const pulseRoutes = require('./routes/pulseRoutes');
 const AppError = require('./utils/AppError');
 const globalErrorHandler = require('./controllers/errorController');
 
@@ -83,6 +84,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/polls', pollRoutes);
+app.use('/api/pulse', pulseRoutes);
 
 // Unhandled routes
 app.all('*', (req, res, next) => {
