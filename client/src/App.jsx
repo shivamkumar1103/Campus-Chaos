@@ -14,6 +14,7 @@ import { BentoGrid } from './components/design/BentoGrid';
 import { ChaosDashboard } from './components/design/ChaosDashboard';
 import { RoomsPage } from './features/rooms/RoomsPage';
 import { PollsPage } from './features/polls/pages/PollsPage';
+import { CampusPulsePage } from './features/pulse/pages/CampusPulsePage';
 
 function Home() {
   const { backendStatus } = useOutletContext();
@@ -64,6 +65,7 @@ export default function App() {
                 <Route path="/lost-found" element={<LostFoundRoute />} />
                 <Route path="/messages" element={<MessagesRoute />} />
                 <Route path="/rooms" element={<RoomsPage />} />
+                <Route path="/pulse" element={<CampusPulsePage />} />
                 <Route path="/polls" element={<PollsPage />} />
                 <Route
                   path="/admin"

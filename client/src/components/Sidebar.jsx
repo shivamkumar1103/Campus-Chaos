@@ -11,6 +11,7 @@ import {
   Menu,
   X,
   Zap,
+  Radio,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useConversations } from '../features/messaging/hooks/useMessaging';
@@ -25,6 +26,7 @@ const links = [
   { to: '/lost-found', label: 'Lost & Found', icon: Package, chip: 'bg-tang text-white' },
   { to: '/messages', label: 'Messages', icon: MessageCircle, badge: 'unread', chip: 'bg-cobalt text-white' },
   { to: '/rooms', label: 'Rooms', icon: Building2, chip: 'bg-mint text-ink' },
+  { to: '/pulse', label: 'Crowd Pulse', icon: Radio, chip: 'bg-acid text-obsidian' },
   { to: '/polls', label: 'Polls', icon: Vote, chip: 'bg-hyper text-white' },
 ];
 

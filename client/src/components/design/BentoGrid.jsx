@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Building2, MessageCircle, Package, Vote } from 'lucide-react';
+import { ArrowUpRight, Building2, MessageCircle, Package, Radio, Vote } from 'lucide-react';
 import { useTilt } from './kinetic';
 
 const CELLS = [
@@ -52,13 +52,13 @@ const CELLS = [
     tilt: 7,
   },
   {
-    to: '/lost-found',
-    icon: ArrowUpRight,
-    tag: '★ HOW IT SLAPS',
+    to: '/pulse',
+    icon: Radio,
+    tag: '⚡ 25M TTL',
     tagCls: 'bg-ink text-cream dark:bg-acid dark:text-obsidian',
-    title: 'Post → Ping → Recover',
-    body: 'Snap it. Tag it. Owner gets pinged. Meet at the canteen. Legend status: earned.',
-    meta: ['STEP 01/02/03'],
+    title: 'Crowd Pulse & Study',
+    body: '1-tap canteen, print shop & library crowd status plus empty classrooms right now.',
+    meta: ['1-SEC TAP', 'QUIET STUDY'],
     bg: 'bg-sun text-ink',
     span: '',
     tilt: 8,
