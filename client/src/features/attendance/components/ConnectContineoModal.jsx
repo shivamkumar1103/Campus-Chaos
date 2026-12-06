@@ -1,31 +1,33 @@
-import { useState, useEffect } from 'react';
-import { Loader2, Lock, Sparkles, ShieldAlert } from 'lucide-react';
-import { Button, Input, Label } from '@/components/ui';
-import { Modal } from '@/features/lost-found/components/Modal';
-import { cn } from '@/lib/utils';
+import { useState, useEffect } from "react";
+import { Loader2, Lock, ShieldAlert } from "lucide-react";
+import { Button, Input, Label } from "@/components/ui";
+import { Modal } from "@/features/lost-found/components/Modal";
+import { cn } from "@/lib/utils";
 
 export function ConnectContineoModal({
   open,
   onClose,
-  defaultUsn = '',
-  defaultVerificationType = 'father',
+  defaultUsn = "",
+  defaultVerificationType = "father",
   challenge = null,
   isSyncing = false,
-  error = '',
+  error = "",
   onSubmitSync,
   onSubmitVerify,
-  onLoadMock,
 }) {
+  const isUsnLocked = Boolean(defaultUsn && defaultUsn.trim());
   const [usn, setUsn] = useState(defaultUsn);
-  const [dob, setDob] = useState('');
-  const [verificationType, setVerificationType] = useState(defaultVerificationType);
-  const [phoneLast4, setPhoneLast4] = useState('');
+  const [dob, setDob] = useState("");
+  const [verificationType, setVerificationType] = useState(
+    defaultVerificationType,
+  );
+  const [phoneLast4, setPhoneLast4] = useState("");
 
   useEffect(() => {
     if (open) {
-      setUsn(defaultUsn || '');
-      setVerificationType(defaultVerificationType || 'father');
-      setPhoneLast4('');
+      setUsn((defaultUsn || "").trim().toUpperCase());
+      setVerificationType(defaultVerificationType || "father");
+      setPhoneLast4("");
     }
   }, [open, defaultUsn, defaultVerificationType]);
 
@@ -41,7 +43,7 @@ export function ConnectContineoModal({
     }
 
     onSubmitSync({
-      usn: usn.trim().toUpperCase(),
+      usn: (isUsnLocked ? defaultUsn : usn).trim().toUpperCase(),
       dob,
       verificationType,
       phoneLast4: phoneLast4.trim(),
@@ -52,7 +54,9 @@ export function ConnectContineoModal({
     <Modal
       open={open}
       onClose={onClose}
-      label={challenge ? 'Contineo Step 2 Verification' : 'Link Contineo Portal'}
+      label={
+        challenge ? "Contineo Step 2 Verification" : "Link Contineo Portal"
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {challenge ? (
@@ -68,8 +72,10 @@ export function ConnectContineoModal({
               <Lock className="size-3.5" /> Encrypted 1-Click Sync
             </p>
             <p className="mt-1 opacity-85">
-              Your Date of Birth and parent phone suffix are encrypted with AES-256-GCM on the server
-              so you can refresh attendance from <span className="font-mono font-bold">parents.nie.ac.in</span> in one click.
+              Your Date of Birth and parent phone suffix are encrypted on the
+              server so you can refresh attendance from{" "}
+              <span className="font-mono font-bold">parents.nie.ac.in</span> in
+              one click.
             </p>
           </div>
         )}
@@ -83,11 +89,29 @@ export function ConnectContineoModal({
         {!challenge && (
           <>
             <div className="space-y-1.5">
-              <Label htmlFor="contineo-usn">University Seat Number (USN)</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="contineo-usn">University Seat Number (USN)</Label>
+                {isUsnLocked && (
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-wider uppercase opacity-70">
+                    <Lock className="size-3" /> Permanent
+                  </span>
+                )}
+              </div>
               <Input
                 id="contineo-usn"
                 value={usn}
-                onChange={(e) => setUsn(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  if (!isUsnLocked) {
+                    setUsn(e.target.value.toUpperCase());
+                  }
+                }}
+                readOnly={isUsnLocked}
+                aria-readonly={isUsnLocked}
+                className={
+                  isUsnLocked
+                    ? "cursor-not-allowed bg-ink/5 font-mono font-bold opacity-80 dark:bg-white/5"
+                    : undefined
+                }
                 placeholder="e.g. 4NI23CS001"
                 required
                 autoComplete="off"
@@ -95,7 +119,9 @@ export function ConnectContineoModal({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="contineo-dob">Date of Birth (Contineo Password)</Label>
+              <Label htmlFor="contineo-dob">
+                Date of Birth (Contineo Password)
+              </Label>
               <Input
                 id="contineo-dob"
                 type="date"
@@ -110,19 +136,19 @@ export function ConnectContineoModal({
         <div className="space-y-2">
           <Label>Parent Mobile Confirmation (Last 4 Digits)</Label>
           <div className="grid grid-cols-2 gap-2">
-            {['father', 'mother'].map((type) => (
+            {["father", "mother"].map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => setVerificationType(type)}
                 className={cn(
-                  'brutal-sm cursor-pointer px-3 py-2 font-mono text-xs font-bold tracking-wider uppercase transition-colors',
+                  "brutal-sm cursor-pointer px-3 py-2 font-mono text-xs font-bold tracking-wider uppercase transition-colors",
                   verificationType === type
-                    ? 'bg-ink text-cream dark:bg-acid dark:text-obsidian'
-                    : 'bg-paper text-ink hover:bg-sun dark:bg-void dark:text-cream'
+                    ? "bg-ink text-cream dark:bg-acid dark:text-obsidian"
+                    : "bg-paper text-ink hover:bg-sun dark:bg-void dark:text-cream",
                 )}
               >
-                {type === 'father' ? "Father's Phone" : "Mother's Phone"}
+                {type === "father" ? "Father's Phone" : "Mother's Phone"}
               </button>
             ))}
           </div>
@@ -133,7 +159,9 @@ export function ConnectContineoModal({
             pattern="\d{4}"
             maxLength={4}
             value={phoneLast4}
-            onChange={(e) => setPhoneLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            onChange={(e) =>
+              setPhoneLast4(e.target.value.replace(/\D/g, "").slice(0, 4))
+            }
             placeholder="Last 4 digits (e.g. 4821)"
             required
           />
@@ -146,25 +174,13 @@ export function ConnectContineoModal({
                 <Loader2 className="animate-spin" /> Syncing...
               </>
             ) : challenge ? (
-              'Verify & Fetch'
+              "Verify & Fetch"
             ) : (
-              'Save & Sync Attendance'
+              "Save & Sync Attendance"
             )}
           </Button>
-          {import.meta.env.DEV && !challenge && (
-            <Button
-              type="button"
-              variant="sun"
-              disabled={isSyncing}
-              onClick={onLoadMock}
-              title="Load sample NIE attendance data for local testing"
-            >
-              <Sparkles /> Sample Data
-            </Button>
-          )}
         </div>
       </form>
     </Modal>
   );
 }
-
