@@ -6,7 +6,6 @@ const { encryptText, decryptText } = require('../utils/cryptoUtils');
 const {
   fetchContineoAttendance,
   submitContineoVerification,
-  getDevMockAttendance,
 } = require('../services/contineoService');
 
 function formatAttendanceResponse(cache, fallbackUsn = '', extra = {}) {
@@ -49,42 +48,18 @@ exports.getAttendance = catchAsync(async (req, res) => {
 });
 
 exports.syncAttendance = catchAsync(async (req, res, next) => {
-  const { usn, dob, verificationType, phoneLast4, useMock } = req.body || {};
+  const { usn, dob, verificationType, phoneLast4 } = req.body || {};
 
   const existing = await AttendanceCache.findOne({ user: req.user._id }).select(
     '+encryptedDob +encryptedPhoneLast4'
   );
 
-  const resolvedUsn = (usn || existing?.usn || req.user.usn || '').trim().toUpperCase();
-
-  // Dev-only mock fixture for local UI & cache testing while Contineo is offline
-  if (useMock) {
-    if (process.env.NODE_ENV === 'production') {
-      return next(new AppError('Mock attendance is disabled in production.', 403));
-    }
-    const mockData = getDevMockAttendance(resolvedUsn || '4NI23CS001');
-    const updated = await AttendanceCache.findOneAndUpdate(
-      { user: req.user._id },
-      {
-        user: req.user._id,
-        usn: mockData.usn,
-        verificationType: verificationType || existing?.verificationType || 'father',
-        courses: mockData.courses,
-        overall: mockData.overall,
-        lastSyncedAt: new Date(),
-        lastSyncStatus: 'success',
-        lastError: '',
-      },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
-    ).select('+encryptedDob +encryptedPhoneLast4');
-
-    return res.status(200).json(
-      formatAttendanceResponse(updated, req.user.usn, {
-        isMock: true,
-        syncWarning: 'Loaded development sample attendance data.',
-      })
-    );
+  const permanentUsn = (req.user.usn || existing?.usn || '').trim().toUpperCase();
+  const requestedUsn = usn ? String(usn).trim().toUpperCase() : '';
+  if (permanentUsn && requestedUsn && requestedUsn !== permanentUsn) {
+    return next(new AppError('USN is permanent and cannot be changed.', 403));
   }
+  const resolvedUsn = permanentUsn || requestedUsn;
 
   const resolvedDob = dob ? String(dob).trim() : decryptText(existing?.encryptedDob);
   const resolvedVerificationType =
