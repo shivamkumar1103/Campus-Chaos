@@ -48,17 +48,17 @@ export default function ChatLayout({ initialPeer, onPeerConsumed }) {
   };
 
   return (
-    <div className="space-y-3">
-      <div className="brutal-lg flex flex-wrap items-end justify-between gap-2 overflow-hidden bg-mint p-5 text-ink">
-        <div>
+    <div className="min-w-0 space-y-3">
+      <div className="brutal-lg flex flex-wrap items-end justify-between gap-2 overflow-hidden bg-mint p-4 text-ink sm:p-5">
+        <div className="min-w-0">
           <p className="brutal-flat inline-block bg-ink px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.2em] text-cream uppercase">Socket.io // presence on</p>
-          <h2 className="font-display mt-2 text-4xl leading-none font-extrabold uppercase sm:text-5xl">Turbo DMs</h2>
+          <h2 className="font-display mt-2 text-3xl leading-none font-extrabold uppercase sm:text-5xl">Turbo DMs</h2>
         </div>
         <p className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase opacity-70">{(conversations ?? []).length} threads</p>
       </div>
-      <div className="grid gap-4 md:grid-cols-[300px_1fr]">
-        <div className="brutal space-y-3 bg-paper p-3 text-ink dark:bg-obsidian dark:text-cream">
-          <div className="grid grid-cols-2 gap-2">
+      <div className="grid min-w-0 gap-4 md:h-[calc(100dvh-15rem)] md:min-h-[440px] md:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="brutal flex min-h-0 min-w-0 flex-col space-y-3 overflow-hidden bg-paper p-3 text-ink dark:bg-obsidian dark:text-cream">
+          <div className="grid shrink-0 grid-cols-2 gap-2">
             {[
               { v: 'chats', icon: Inbox, label: 'Chats' },
               { v: 'people', icon: Users, label: 'People' },
@@ -75,16 +75,18 @@ export default function ChatLayout({ initialPeer, onPeerConsumed }) {
               </button>
             ))}
           </div>
-          {view === 'chats' ? (
-            <ConversationList
-              conversations={conversations}
-              activeId={peer?._id?.toString?.() ?? peer?._id}
-              onlineIds={onlineUserIds}
-              onPick={pick}
-            />
-          ) : (
-            <UserSearch onlineIds={onlineUserIds} onPick={pick} />
-          )}
+          <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+            {view === 'chats' ? (
+              <ConversationList
+                conversations={conversations}
+                activeId={peer?._id?.toString?.() ?? peer?._id}
+                onlineIds={onlineUserIds}
+                onPick={pick}
+              />
+            ) : (
+              <UserSearch onlineIds={onlineUserIds} onPick={pick} />
+            )}
+          </div>
         </div>
         <ChatWindow peer={peer} />
       </div>

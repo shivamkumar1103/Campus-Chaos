@@ -16,7 +16,7 @@ export function ChatWindow({ peer }) {
   const [live, setLive] = useState([]);
   const [text, setText] = useState('');
   const [typingFrom, setTypingFrom] = useState(null);
-  const bottomRef = useRef(null);
+  const messagesRef = useRef(null);
   const typingTimer = useRef(null);
 
   const peerId = peer?._id?.toString?.() ?? peer?._id;
@@ -60,12 +60,15 @@ export function ChatWindow({ peer }) {
   }, [socket, peerId, myId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [history, live, typingFrom]);
 
   if (!peer) {
     return (
-      <div className="brutal flex min-h-[420px] flex-col items-center justify-center gap-2 bg-sun p-8 text-center text-ink">
+      <div className="brutal flex min-h-[280px] min-w-0 flex-col items-center justify-center gap-2 bg-sun p-6 text-center text-ink sm:p-8 md:h-full">
         <p className="font-display text-2xl font-extrabold uppercase">Pick a fighter</p>
         <p className="font-mono text-[11px] font-bold tracking-widest uppercase opacity-70">Chats ← or — People + search → start a DM</p>
       </div>
@@ -91,22 +94,22 @@ export function ChatWindow({ peer }) {
   const messages = [...(history ?? []), ...live.filter((m) => !seen.has(m._id))];
 
   return (
-    <div className="brutal flex h-full min-h-[420px] flex-col bg-paper text-ink dark:bg-obsidian dark:text-cream">
-      <div className="flex items-center gap-3 border-b-[3px] border-[var(--ink-line)] bg-cobalt p-3 text-white">
-        <span className="brutal-flat relative flex size-10 items-center justify-center bg-acid font-display text-base font-extrabold text-obsidian">
+    <div className="brutal flex h-[68dvh] min-h-[380px] min-w-0 flex-col overflow-hidden bg-paper text-ink md:h-full md:min-h-0 dark:bg-obsidian dark:text-cream">
+      <div className="flex shrink-0 items-center gap-3 border-b-[3px] border-[var(--ink-line)] bg-cobalt p-3 text-white">
+        <span className="brutal-flat relative flex size-10 shrink-0 items-center justify-center bg-acid font-display text-base font-extrabold text-obsidian">
           {peer.name?.charAt(0)?.toUpperCase()}
           <span className={cn('absolute -right-1 -bottom-1 size-3 border-2 border-[var(--ink-line)]', online ? 'bg-mint animate-blink' : 'bg-hyper')} />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate font-display text-sm font-extrabold tracking-wide uppercase">{peer.name}</p>
           <p className="truncate font-mono text-[10px] tracking-widest uppercase opacity-80">
             {[peer.usn, peer.department, peer.role].filter(Boolean).join(' • ')} {online ? '• ● online' : '• ○ offline'}
           </p>
         </div>
-        {typingFrom && <Badge variant="default" className="ml-auto animate-pulse">typing…</Badge>}
+        {typingFrom && <Badge variant="default" className="ml-auto shrink-0 animate-pulse">typing…</Badge>}
       </div>
 
-      <div className="halftone flex-1 space-y-2.5 overflow-y-auto bg-cream p-3 text-ink dark:bg-void dark:text-cream">
+      <div ref={messagesRef} className="halftone min-h-0 flex-1 space-y-2.5 overflow-y-auto bg-cream p-3 text-ink dark:bg-void dark:text-cream">
         {messages.map((m) => (
           <MessageBubble
             key={m._id ?? `${m.createdAt}-${m.messageText}`}
@@ -120,17 +123,17 @@ export function ChatWindow({ peer }) {
             No messages yet — say hi. Loudly.
           </p>
         )}
-        <div ref={bottomRef} />
       </div>
 
-      <div className="flex gap-2 border-t-[3px] border-[var(--ink-line)] bg-[var(--bg-2)] p-3">
+      <div className="flex shrink-0 gap-2 border-t-[3px] border-[var(--ink-line)] bg-[var(--bg-2)] p-3">
         <Input
           value={text}
           onChange={onType}
           onKeyDown={(e) => e.key === 'Enter' && send()}
           placeholder={`MESSAGE ${peer.name.toUpperCase()}...`}
+          className="min-w-0 flex-1"
         />
-        <Button onClick={send} size="icon" variant="hyper" aria-label="Send"><Send /></Button>
+        <Button onClick={send} size="icon" variant="hyper" aria-label="Send" className="shrink-0"><Send /></Button>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ export function UserRow({ user, online, active, unread, subtitle, onClick }) {
       key={id}
       onClick={onClick}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-3 border-2 border-transparent p-2 text-left transition-all hover:-translate-y-px hover:border-[var(--ink-line)] hover:bg-sun hover:text-ink hover:shadow-[3px_3px_0_0_var(--shadow-color)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none',
+        'flex w-full min-w-0 cursor-pointer items-center gap-3 overflow-hidden border-2 border-transparent p-2 text-left transition-all hover:-translate-y-px hover:border-[var(--ink-line)] hover:bg-sun hover:text-ink hover:shadow-[3px_3px_0_0_var(--shadow-color)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none',
         active && 'border-[var(--ink-line)] bg-ink text-cream shadow-[3px_3px_0_0_var(--shadow-color)] dark:bg-acid dark:text-obsidian'
       )}
     >
