@@ -56,7 +56,7 @@ export default function ChatLayout({ initialPeer, onPeerConsumed }) {
         </div>
         <p className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase opacity-70">{(conversations ?? []).length} threads</p>
       </div>
-      <div className="grid min-w-0 gap-4 md:h-[calc(100dvh-15rem)] md:min-h-[440px] md:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-4 md:h-[calc(100dvh-15rem)] md:min-h-[440px] md:grid-cols-[300px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
         <div className="brutal flex min-h-0 min-w-0 flex-col space-y-3 overflow-hidden bg-paper p-3 text-ink dark:bg-obsidian dark:text-cream">
           <div className="grid shrink-0 grid-cols-2 gap-2">
             {[
