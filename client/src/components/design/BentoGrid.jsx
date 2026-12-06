@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Building2, MessageCircle, Package, Vote } from 'lucide-react';
+import { ArrowUpRight, Building2, CalendarCheck, MessageCircle, Package, Vote } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { attendanceApi } from '@/features/attendance/api/attendanceApi';
 import { useTilt } from './kinetic';
 
 const CELLS = [
@@ -99,6 +101,65 @@ function BentoCard({ cell }) {
   );
 }
 
+function AttendanceBentoCard() {
+  const { ref, onPointerMove, onPointerLeave } = useTilt(8);
+  const { data } = useQuery({
+    queryKey: ['attendance-summary'],
+    queryFn: attendanceApi.getAttendance,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const hasCourses = (data?.courses?.length || 0) > 0;
+  const pct = data?.overall?.percentage ?? 0;
+  const isSafe = pct >= 75;
+
+  return (
+    <Link
+      to="/attendance"
+      ref={ref}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      className="brutal tilt-card tilt-stage brutal-hover group relative flex min-h-[210px] flex-col justify-between overflow-hidden bg-acid p-5 text-obsidian"
+    >
+      <div className="halftone pointer-events-none absolute inset-0 opacity-20" />
+      <div className="relative flex items-start justify-between gap-2">
+        <span
+          className={`brutal-flat px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.16em] ${
+            hasCourses ? (isSafe ? 'bg-mint text-ink' : 'bg-hyper text-white') : 'bg-ink text-cream'
+          }`}
+        >
+          {hasCourses ? (isSafe ? '● SAFE ≥ 75%' : '▲ BELOW 75%') : '✦ CONTINEO SYNC'}
+        </span>
+        <span className="brutal-flat bg-white/30 p-2 transition-transform duration-150 group-hover:scale-110 group-hover:rotate-6">
+          <CalendarCheck className="size-5" />
+        </span>
+      </div>
+      <div className="relative mt-6">
+        <h3 className="font-display text-2xl leading-[0.95] font-extrabold uppercase sm:text-[1.7rem]">
+          {hasCourses ? `${pct.toFixed(1)}% Attendance` : 'Attendance Tracker'}
+        </h3>
+        <p className="mt-2 max-w-sm text-[13px] leading-snug font-semibold opacity-90">
+          {hasCourses
+            ? `${data.overall.attended}/${data.overall.total} classes attended across ${data.courses.length} subjects.`
+            : 'Sync NIE Contineo in 1 click. Live 75% bunk & recovery calculator.'}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <span className="border border-current px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.14em]">
+            75% BUNK MATH
+          </span>
+          <span className="border border-current px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.14em]">
+            1-CLICK SYNC
+          </span>
+        </div>
+      </div>
+      <span className="relative mt-4 inline-flex items-center gap-1 font-mono text-[11px] font-bold tracking-[0.18em] uppercase">
+        Open tracker <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </span>
+    </Link>
+  );
+}
+
 export function BentoGrid() {
   return (
     <section aria-label="Feature grid" className="mt-6">
@@ -106,14 +167,14 @@ export function BentoGrid() {
         <h2 className="font-display text-3xl font-extrabold tracking-tight uppercase sm:text-4xl">
           The <span className="bg-hyper px-2 text-white">Bento</span> Grid
         </h2>
-        <p className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase opacity-70">05 modules // asymmetrical // zero whitespace guilt</p>
+        <p className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase opacity-70">06 modules // asymmetrical // zero whitespace guilt</p>
       </div>
       <div className="tilt-stage grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <BentoCard cell={CELLS[0]} />
         <BentoCard cell={CELLS[1]} />
         <BentoCard cell={CELLS[2]} />
         <BentoCard cell={CELLS[3]} />
-        <BentoCard cell={CELLS[4]} />
+        <AttendanceBentoCard />
         {/* overlapping sticker card */}
         <div className="brutal relative flex min-h-[210px] flex-col justify-between overflow-hidden bg-forest p-5 text-cream lg:-mt-0">
           <div className="halftone-dense pointer-events-none absolute inset-0 opacity-25" />

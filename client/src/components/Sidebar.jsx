@@ -6,6 +6,7 @@ import {
   MessageCircle,
   Building2,
   Vote,
+  CalendarCheck,
   ShieldCheck,
   LogOut,
   Menu,
@@ -26,6 +27,7 @@ const links = [
   { to: '/messages', label: 'Messages', icon: MessageCircle, badge: 'unread', chip: 'bg-cobalt text-white' },
   { to: '/rooms', label: 'Rooms', icon: Building2, chip: 'bg-mint text-ink' },
   { to: '/polls', label: 'Polls', icon: Vote, chip: 'bg-hyper text-white' },
+  { to: '/attendance', label: 'Attendance', icon: CalendarCheck, chip: 'bg-acid text-obsidian' },
 ];
 
 function SidebarBody({ backendStatus, onNavigate }) {
